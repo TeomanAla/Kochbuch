@@ -2,7 +2,7 @@
 'use strict';
 
 // Versionsnummer 0.X.Y – neue Funktion: X + 1 (Y auf 0); Fehlerkorrektur oder Anpassung: Y + 1
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 
 const CFG = window.KOCHBUCH_CONFIG;
 const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
@@ -720,7 +720,7 @@ async function seiteProfil() {
 
 // ------------------------------------------------------------------ Anmeldung (TeoNet)
 TeoNet.init({
-  sb, gruppe: 'kochbuch', appName: CFG.APP_NAME || 'Kochbuch', logo: '🍳', main,
+  sb, gruppe: 'kochbuch', appName: CFG.APP_NAME || 'Kochbuch', logo: '🍳', logoBild: 'icons/icon-192.png', main,
   pflichtHtml: async (vorschlag) => `<label for="pfName">Name im Kochbuch</label>
     <input id="pfName" maxlength="40" value="${esc(vorschlag || '')}" required placeholder="erscheint im Änderungsverlauf">`,
   pflichtLesen: () => {

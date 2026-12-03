@@ -6,6 +6,7 @@
  *     sb,                         // Supabase-Client
  *     gruppe: 'karate',           // ID der App in der Tabelle „gruppen“
  *     appName: 'Karate Einteilung', logo: '🥋',
+ *     logoBild: 'icons/icon-192.png',          // optional: App-Icon statt Emoji auf den Anmeldeseiten
  *     main: () => element,        // Bereich für die Seiten
  *     pflichtHtml: async (vorschlag) => '…',   // Formularfelder der Pflichtdaten (oder '')
  *     pflichtLesen: () => ({ … }),             // Pflichtdaten auslesen; wirft Error mit Hinweis
@@ -24,7 +25,32 @@ window.TeoNet = (() => {
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
   const zeigeToast = (t, ms = 2800) => { const el = $('#toast'); if (!el) return alert(t); el.textContent = t; el.classList.add('zeigen'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('zeigen'), ms); };
 
-  function init(opts) { C = opts; }
+  function init(opts) { C = opts; marke(); }
+
+  // Logo der App für Überschriften: App-Icon (logoBild), sonst Emoji (logo)
+  const logoHtml = () => C.logoBild
+    ? `<img src="${esc(C.logoBild)}" alt="" class="tn-applogo" style="width:1.6em;height:1.6em;vertical-align:-.45em;margin-right:.35em;border-radius:.3em">`
+    : esc(C.logo || '');
+
+  // ---------------------------------------------------------------- TeoNet-Marke rechts unten (in jeder App)
+  const TN_ZEICHEN = '<svg viewBox="0 0 120 120" width="22" height="22" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#1D4ED8"/><path d="M30 42H90M60 42V88" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="30" cy="42" r="10" fill="#fff"/><circle cx="90" cy="42" r="10" fill="#fff"/><circle cx="60" cy="90" r="11" fill="#fff"/><circle cx="60" cy="42" r="7" fill="#1D4ED8" stroke="#fff" stroke-width="5"/></svg>';
+  function marke() {
+    if (document.getElementById('tnMarke')) return;
+    const st = document.createElement('style');
+    st.textContent = `#tnMarke{position:fixed;right:max(.75rem,env(safe-area-inset-right));bottom:max(.75rem,env(safe-area-inset-bottom));z-index:15;
+      display:flex;align-items:center;gap:.4rem;padding:.3rem .65rem .3rem .35rem;border-radius:999px;background:rgba(255,255,255,.92);
+      box-shadow:0 1px 4px rgba(0,0,0,.15);font:700 .85rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.02em;
+      color:#0F172A;pointer-events:none;user-select:none}
+      #tnMarke b{color:#1D4ED8;font-weight:700}
+      #tnMarke svg{display:block}
+      body{padding-bottom:3.25rem}
+      @media print{#tnMarke{display:none}body{padding-bottom:0}}`;
+    document.head.appendChild(st);
+    const el = document.createElement('div');
+    el.id = 'tnMarke'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'TeoNet');
+    el.innerHTML = `${TN_ZEICHEN}<span>Teo<b>Net</b></span>`;
+    document.body.appendChild(el);
+  }
   const main = () => C.main();
   const kopfWeg = () => { const k = $('#kopf'), n = $('#nav'); if (k) k.hidden = true; if (n) n.hidden = true; };
 
@@ -59,7 +85,7 @@ window.TeoNet = (() => {
     if (C.registrierung === false) modus = 'login';
     const reg = modus.startsWith('reg');
     let html = `<div class="anmelde karte">
-      <h1>${esc(C.logo || '')} ${esc(C.appName)}</h1>
+      <h1>${logoHtml()} ${esc(C.appName)}</h1>
       <p class="klein" style="text-align:center;margin-top:-.5rem">mit deinem <b>TeoNet-Konto</b></p>
       ${C.registrierung === false ? '' : `<div class="tabs">
         <button id="tnLogin" class="${!reg ? 'an' : ''}">Anmelden</button>
@@ -125,7 +151,7 @@ window.TeoNet = (() => {
   async function zugangSeite(konto) {
     kopfWeg();
     main().innerHTML = `<div class="anmelde karte" style="max-width:460px">
-      <h1>${esc(C.logo || '')} ${esc(C.appName)}</h1>
+      <h1>${logoHtml()} ${esc(C.appName)}</h1>
       <p>Hallo <b>${esc(konto?.benutzername || konto?.email || '')}</b>! Mit deinem TeoNet-Konto hast du noch keinen Zugang zu <b>${esc(C.appName)}</b>.</p>
       <form id="tnZugang">
         ${C.pflichtHtml ? await C.pflichtHtml(konto?.benutzername || '') : ''}
@@ -148,7 +174,7 @@ window.TeoNet = (() => {
   function warteSeite(konto) {
     kopfWeg();
     main().innerHTML = `<div class="anmelde karte" style="max-width:460px">
-      <h1>${esc(C.logo || '')} ${esc(C.appName)}</h1>
+      <h1>${logoHtml()} ${esc(C.appName)}</h1>
       <p>Hallo <b>${esc(konto?.benutzername || konto?.email || '')}</b>!</p>
       <div class="hinweis">⏳ Deine Anfrage für <b>${esc(C.appName)}</b> ist angekommen und wird von den Admins bearbeitet.
         Sobald du freigeschaltet bist, kannst du die App hier ganz normal nutzen.</div>
@@ -161,7 +187,7 @@ window.TeoNet = (() => {
   function passwortSeite(konto) {
     kopfWeg();
     main().innerHTML = `<div class="anmelde karte">
-      <h1>${esc(C.logo || '')} Neues Passwort</h1>
+      <h1>${logoHtml()} Neues Passwort</h1>
       <p>Hallo <b>${esc(konto?.benutzername || konto?.email || '')}</b>! Dein Passwort wurde zurückgesetzt. Bitte wähle jetzt ein eigenes.</p>
       <form id="tnPwForm">
         <label for="tnPw">Neues Passwort (mindestens 6 Zeichen)</label><input id="tnPw" type="password" minlength="6" required autocomplete="new-password">
@@ -245,5 +271,5 @@ window.TeoNet = (() => {
     await tn().from('teonet_nachrichten').update({ gelesen: true }).in('id', data.map((n) => n.id));
   }
 
-  return { init, status, anmeldeSeite, zugangSeite, warteSeite, passwortSeite, kontoSeite, nachrichten, abmelden, funktion };
+  return { init, marke, logoHtml, status, anmeldeSeite, zugangSeite, warteSeite, passwortSeite, kontoSeite, nachrichten, abmelden, funktion };
 })();

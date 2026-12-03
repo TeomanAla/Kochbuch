@@ -186,3 +186,6 @@ div.alt-text, div.neu-text { margin-left: .8rem; }
 .kat-karte .sub { margin: .35rem 0 0 1rem; }
 .ok { color: var(--gruen); font-weight: 600; }
 @media (max-width: 560px) { .zut-zeile { grid-template-columns: 6.5rem 1fr; } .zut-knoepfe { grid-column: 1 / -1; text-align: right; } }
+
+/* TeoNet-Branding: App-Icon in der Kopfzeile */
+header .kopf-icon { width: 30px; height: 30px; border-radius: 7px; flex: none; object-fit: contain; }

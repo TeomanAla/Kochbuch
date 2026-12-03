@@ -1,7 +1,7 @@
 // Service Worker: App-Dateien zwischenspeichern, Daten immer live von Supabase holen.
-const CACHE = 'kochbuch-v010';
+const CACHE = 'kochbuch-v011';
 const DATEIEN = ['./', 'index.html', 'styles.css', 'config.js', 'app.js', 'teonet.js', 'rezept-pdf.js', 'docx-import.js', 'vendor/pdf-lib.min.js',
-'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'anleitung.html', 'changelog.html'];
+'manifest.webmanifest', 'icons/favicon.ico', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'anleitung.html', 'changelog.html'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(DATEIEN)).then(() => self.skipWaiting()));
