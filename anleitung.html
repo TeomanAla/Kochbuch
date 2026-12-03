@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anleitung – Kochbuch</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    main { margin: 0 auto !important; max-width: 760px; line-height: 1.55; }
+    h2 { border-bottom: 2px solid var(--rot-hell); padding-bottom: .25rem; margin-top: 2rem; }
+    h3 { font-size: 1rem; margin: 1.2rem 0 .3rem; }
+    h4 { font-size: .95rem; margin: .9rem 0 .2rem; color: var(--rot, #b71c1c); }
+    li { margin: .25rem 0; }
+    .toc a { color: var(--rot); }
+  </style>
+</head>
+<body>
+<header><span class="titel">Anleitung – Kochbuch</span><a href="./" style="color:#fff">Zur App</a></header>
+<main>
+<h1>So funktioniert das Kochbuch</h1>
+<p class="toc"><a href="#start">Erste Schritte</a> · <a href="#rollen">Rollen</a> · <a href="#lesen">Rezepte finden</a> · <a href="#listen">Listen &amp; PDF</a> ·
+  <a href="#redaktion">Für Redakteur:innen</a> · <a href="#admin">Für Admins</a></p>
+
+<h2 id="start">Erste Schritte</h2>
+<p>Das Kochbuch gehört zu <b>TeoNet</b>. Mit deinem TeoNet-Konto meldest du dich in allen TeoNet-Apps mit denselben Daten an.</p>
+<ul>
+  <li><b>Neu hier:</b> „Registrieren“, Benutzername und/oder E-Mail, Passwort und deinen <b>Namen im Kochbuch</b> angeben. Du bist sofort als Leser:in freigeschaltet.</li>
+  <li><b>Schon ein TeoNet-Konto:</b> anmelden, Namen angeben und „Zugang beantragen“. Ein:e Admin schaltet dich frei.</li>
+  <li><b>Installieren:</b> im Browser „Zum Startbildschirm hinzufügen“ (iPhone: Teilen-Symbol, Android: Menü ⋮).</li>
+</ul>
+
+<h2 id="rollen">Rollen</h2>
+<ul>
+  <li><b>Leser:in</b> (Standard) – sieht alle Rezepte, sucht und filtert, legt eigene Listen an und lädt PDFs herunter.</li>
+  <li><b>Redakteur:in</b> – zusätzlich: Rezepte anlegen, bearbeiten, löschen (mit Nachfrage), Kategorie und Tags ändern, importieren und exportieren.</li>
+  <li><b>Admin</b> – darf alles, verwaltet außerdem Kategorien und Subkategorien und vergibt die Rollen.</li>
+</ul>
+
+<h2 id="lesen">Rezepte finden</h2>
+<ul>
+  <li>Links stehen die <b>Kategorien als Reiter</b>, darunter ihre <b>Subkategorien</b>. „Alle“ zeigt alle Rezepte einer Kategorie samt Subkategorien.</li>
+  <li><b>Alle Rezepte &amp; Suche:</b> Das Suchfeld durchsucht Titel, Zutaten, Zubereitung, Notizen, Tags und Kategorien. Mehrere Wörter müssen alle vorkommen
+    (z. B. „Topfen Zitrone“). Groß-/Kleinschreibung und Akzente sind egal.</li>
+  <li><b>Tags filtern:</b> Tippe auf einen oder mehrere Tags (#süß, #schnell …) – es erscheinen nur Rezepte mit allen gewählten Tags. „✕ Filter löschen“ setzt zurück.
+    Auch die Tags in einem Rezept sind antippbar.</li>
+  <li>Im Rezept: Zutaten als Tabelle (Menge | Zutat, mit Abschnitten wie „Füllung“), Zubereitung als nummerierte Schritte, Notizen und Quelle.</li>
+  <li><b>Änderungsverlauf:</b> ganz unten im Rezept aufklappen. Dort steht, wer wann was geändert hat – bei Zutaten und Schritten, was dazukam (grün) und was wegfiel (rot).
+    Der Verlauf bleibt auch erhalten, wenn ein Rezept gelöscht wird.</li>
+</ul>
+
+<h2 id="listen">Listen &amp; PDF</h2>
+<ul>
+  <li><b>PDF eines Rezepts:</b> im Rezept „📄 PDF“ tippen. Das PDF sieht aus wie eine Seite aus „Teos Kochbuch“.</li>
+  <li>PDFs werden <b>nirgends gespeichert</b>: Es erscheint ein Download-Knopf, der beim nächsten Klick woanders wieder verschwindet. Also gleich herunterladen.</li>
+  <li><b>Listen</b> sind privat – nur du siehst sie. Im Rezept „➕ Zu Liste“: bestehende Listen anhaken oder eine neue anlegen (Häkchen weg = aus der Liste entfernen).</li>
+  <li>Unter <b>Meine Listen</b> öffnest du eine Liste: Reihenfolge mit ↑ ↓ ändern, mit ✕ entfernen, umbenennen oder löschen.</li>
+  <li><b>Gesammeltes PDF:</b> in der Liste „📄 Gesammeltes PDF“ – mit Titelseite, Inhaltsverzeichnis und jedem Rezept auf einer eigenen Seite.</li>
+</ul>
+
+<h2 id="redaktion">Für Redakteur:innen</h2>
+<h3>Rezept anlegen und bearbeiten</h3>
+<ul>
+  <li>„+ Neues Rezept“ oder im Rezept „✏️ Bearbeiten“. Pflicht ist nur der Titel.</li>
+  <li><b>Kategorie / Subkategorie:</b> aus der Liste wählen (eine Kategorie ohne Subkategorie geht auch). So verschiebst du ein Rezept auch.</li>
+  <li><b>Tags:</b> mit Komma trennen. Vorhandene Tags werden vorgeschlagen; doppelte werden zusammengefasst.</li>
+  <li><b>Zutaten:</b> eine Zeile pro Zutat mit Menge und Zutat. „+ Abschnitt“ fügt eine Zwischenüberschrift ein (z. B. „Streusel“, „Füllung“).
+    Enter in einer Zeile legt darunter eine neue an. ↑ ↓ verschiebt, ✕ entfernt.</li>
+  <li><b>Zubereitung:</b> ein Schritt pro Zeile – die Nummern setzt die App selbst.</li>
+  <li>Hat jemand anderer das Rezept geändert, während du es bearbeitet hast, fragt die App vor dem Speichern nach.</li>
+  <li><b>Löschen:</b> „🗑 Löschen“ – die App fragt vorher, ob du sicher bist.</li>
+</ul>
+<h3>Import &amp; Export</h3>
+<ul>
+  <li><b>Word (.docx)</b> im Aufbau von „Teos Kochbuch“: <i>Überschrift 1</i> = Kategorie, <i>Überschrift 2</i> = Rezept (gibt es <i>Überschrift 3</i>, ist Überschrift 2 eine Subkategorie
+    und Überschrift 3 das Rezept), Absatz „Zutaten“ mit Tabelle <i>Menge | Zutat</i> (eine über beide Spalten verbundene Zeile = Abschnitt), Absatz „Zubereitung“ mit den Schritten.
+    Optional: ein Absatz wie „Für 12 Portionen“ und ein Absatz „Tags: süß, schnell“. Titelseite und Inhaltsverzeichnis werden übersprungen.</li>
+  <li><b>JSON</b> – das Format des Exports. Gut als Sicherung und zum Übertragen. „Beispiel herunterladen“ zeigt den Aufbau.</li>
+  <li>Vor dem Import siehst du eine <b>Vorschau</b>. Rezepte, deren Titel es schon gibt, sind abgewählt. Fehlende Kategorien legt der Import an, wenn du Admin bist.</li>
+  <li><b>Export:</b> alle Rezepte als JSON-Sicherung oder das <b>ganze Kochbuch als PDF</b> (Titelseite, Inhaltsverzeichnis, je Kategorie eine Trennseite).</li>
+</ul>
+
+<h2 id="admin">Für Admins</h2>
+<ul>
+  <li><b>Kategorien:</b> Kategorie oder Subkategorie anlegen, umbenennen, mit ↑ ↓ sortieren, Subkategorien in eine andere Kategorie verschieben.
+    Löschen geht nur, wenn die Kategorie leer ist.</li>
+  <li><b>Titel des Kochbuchs</b> (auf der Kategorien-Seite): steht auf der Titelseite und in der Fußzeile der PDFs.</li>
+  <li><b>Benutzer:innen &amp; Rollen:</b> Häkchen speichert sofort. Anfragen von bestehenden TeoNet-Konten freischalten (Rolle anhaken) oder ablehnen.
+    Die erste Person, die sich im Kochbuch anmeldet, wird automatisch Admin.</li>
+</ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,188 @@
+[hidden] { display: none !important; }
+:root {
+  --rot: #b5541c; --rot-hell: #fbeee6; --text: #1d1d1f; --grau: #6b6b70; --linie: #e3e3e8;
+  --hinter: #f6f6f8; --karte: #fff; --gruen: #1e7d32; --gruen-hell: #e6f4ea; --gelb: #9a6700;
+  --gelb-hell: #fff4d6; --blau-hell: #e8f0fe; --radius: 10px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text); background: var(--hinter);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: .75rem;
+  background: var(--rot); color: #fff; padding: .6rem 1rem; padding-top: max(.6rem, env(safe-area-inset-top)); }
+header .titel { font-weight: 700; flex: 1; }
+header .wer { font-size: .85rem; opacity: .9; }
+.icon-btn { background: none; border: 0; color: inherit; font-size: 1.4rem; cursor: pointer; padding: 0 .25rem; }
+nav { position: fixed; z-index: 30; top: 0; left: 0; bottom: 0; width: 260px; background: var(--karte);
+  box-shadow: 2px 0 12px rgba(0,0,0,.15); transform: translateX(-100%); transition: transform .2s;
+  overflow-y: auto; padding: 1rem 0; }
+nav.offen { transform: none; }
+nav a, nav button { display: block; width: 100%; text-align: left; padding: .65rem 1.25rem; color: var(--text);
+  text-decoration: none; background: none; border: 0; font: inherit; cursor: pointer; }
+nav a.aktiv { background: var(--rot-hell); color: var(--rot); font-weight: 600; }
+nav button.gruppe { display: flex; align-items: center; justify-content: space-between;
+  font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+  background: var(--rot); color: #fff; padding: .5rem 1.25rem; margin-top: .5rem; }
+nav button.gruppe:first-child { margin-top: 0; }
+nav button.gruppe:hover { filter: brightness(1.08); }
+nav button.gruppe .pfeil { transition: transform .15s; font-size: .8rem; }
+nav button.gruppe[aria-expanded="false"] .pfeil { transform: rotate(-90deg); }
+nav .gruppe-inhalt[hidden] { display: none; }
+nav .nav-hell { background: #cf7a45; color: #fff; font-weight: 600; border-radius: 8px;
+  margin-top: .4rem; }
+nav .nav-hell:hover { background: #db9466; }
+@media (min-width: 900px) {
+  nav { transform: none; top: 52px; }
+  #menuBtn { display: none; }
+  main { margin-left: 260px; }
+}
+main { padding: 1rem; max-width: 1000px; }
+h1 { font-size: 1.4rem; margin: .2rem 0 1rem; }
+h2 { font-size: 1.1rem; margin: 1.4rem 0 .6rem; }
+.karte { background: var(--karte); border-radius: var(--radius); padding: 1rem; margin-bottom: .75rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.zeile { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.zeile > .wachsen { flex: 1; min-width: 0; }
+.klein { font-size: .85rem; color: var(--grau); }
+.hinweis { background: var(--blau-hell); border-radius: var(--radius); padding: .75rem 1rem; margin: .5rem 0 1rem; font-size: .9rem; }
+.warnung { background: var(--gelb-hell); color: #5c3d00; border-radius: var(--radius); padding: .75rem 1rem; margin: .5rem 0; font-size: .9rem; }
+.fehler { color: var(--rot); }
+label { display: block; font-size: .9rem; margin: .6rem 0 .25rem; color: #333; }
+input, select, textarea { font: inherit; padding: .55rem .65rem; border: 1px solid #c9c9cf; border-radius: 8px;
+  width: 100%; background: #fff; }
+input[type=checkbox], input[type=radio] { width: auto; margin-right: .35rem; }
+.check { display: inline-flex; align-items: center; margin: .2rem 1rem .2rem 0; font-size: .95rem; color: var(--text); }
+.raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 1rem; }
+button, .btn { font: inherit; border: 0; border-radius: 8px; padding: .55rem 1rem; cursor: pointer;
+  background: var(--rot); color: #fff; text-decoration: none; display: inline-block; }
+button.zweit, .btn.zweit { background: #ececf0; color: var(--text); }
+button.klein-btn { padding: .3rem .65rem; font-size: .85rem; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.status-btns { display: inline-flex; gap: .3rem; }
+.status-btns button { background: #ececf0; color: var(--text); padding: .4rem .7rem; font-size: .85rem; }
+.status-btns button.an.ja { background: var(--gruen); color: #fff; }
+.status-btns button.an.vielleicht { background: var(--gelb); color: #fff; }
+.status-btns button.an.nein { background: var(--rot); color: #fff; }
+.chip { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .8rem; background: #ececf0; margin: .1rem .2rem .1rem 0; }
+.chip.ja { background: var(--gruen-hell); color: var(--gruen); }
+.chip.vielleicht { background: var(--gelb-hell); color: var(--gelb); }
+.chip.nein { background: var(--rot-hell); color: var(--rot); }
+.chip.ich { background: var(--rot); color: #fff; }
+.termin { cursor: pointer; }
+.termin .details { margin-top: .75rem; border-top: 1px solid var(--linie); padding-top: .75rem; cursor: default; }
+.datum { font-weight: 600; }
+.zahlen { display: flex; gap: .35rem; flex-wrap: wrap; }
+.navi { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: 1rem; }
+.navi select, .navi input { width: auto; }
+.navi .label { font-weight: 600; min-width: 12rem; text-align: center; }
+.schalter { display: flex; align-items: center; gap: .5rem; background: var(--karte); padding: .6rem .9rem;
+  border-radius: var(--radius); margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+table { width: 100%; border-collapse: collapse; background: var(--karte); border-radius: var(--radius); overflow: hidden; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--linie); font-size: .9rem; vertical-align: top; }
+th { background: #fafafa; font-weight: 600; }
+.anmelde { max-width: 380px; margin: 8vh auto; }
+.anmelde h1 { text-align: center; color: var(--rot); }
+.tabs { display: flex; gap: .25rem; margin-bottom: 1rem; }
+.tabs button { flex: 1; background: #ececf0; color: var(--text); }
+.tabs button.an { background: var(--rot); color: #fff; }
+#toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); background: #333; color: #fff;
+  padding: .7rem 1.1rem; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50;
+  max-width: 90vw; }
+#toast.zeigen { opacity: .95; }
+.download { display: inline-block; margin-top: 1rem; background: var(--gruen); }
+.laden { color: var(--grau); }
+.leer { color: var(--grau); font-style: italic; }
+@media (max-width: 600px) {
+  .navi .label { min-width: 0; flex-basis: 100%; order: -1; text-align: left; }
+  th, td { padding: .45rem .4rem; }
+}
+
+/* --- Version 4 --- */
+.chip.ich-orange { background: #ff9800; color: #1d1d1f; font-weight: 600; }
+.tabelle-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--radius); }
+table.einteilung td { white-space: nowrap; }
+table.einteilung td.trainer-spalte { white-space: normal; min-width: 14rem; }
+table.einteilung td:last-child { white-space: normal; }
+table.einteilung tr.meins td:first-child { box-shadow: inset 4px 0 0 #ff9800; }
+tr.abgesagt td, .karte.abgesagt .datum { color: var(--grau); }
+tr.abgesagt td:not(.trainer-spalte) { text-decoration: line-through; }
+.karte.abgesagt { opacity: .8; }
+.notiz { margin-top: .35rem; font-size: .85rem; background: var(--gelb-hell); border-radius: 6px; padding: .3rem .5rem; white-space: pre-wrap; }
+tr.inaktiv td { opacity: .55; }
+.kacheln { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.kachel { background: var(--karte); border-radius: var(--radius); padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.kachel .zahl { font-size: 2rem; font-weight: 700; color: var(--rot); }
+.liste { padding-left: 1.2rem; }
+.liste li { margin: .3rem 0; }
+.meld-titel { font-size: .95rem; margin: 1rem 0 .35rem; }
+.fix-zeile { padding: .5rem 0; border-bottom: 1px solid var(--linie); }
+.modal-hg { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.modal { background: var(--karte); border-radius: 14px; width: min(560px, 100%); max-height: 90vh; overflow: auto; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+.modal-kopf { display: flex; align-items: center; gap: .5rem; padding: .9rem 1rem .4rem; position: sticky; top: 0; background: var(--karte); }
+.modal-kopf h2 { margin: 0; flex: 1; font-size: 1.1rem; }
+.modal-kopf .icon-btn { color: var(--grau); }
+.modal-inhalt { padding: 0 1rem 1rem; }
+a.btn.klein-btn { padding: .3rem .65rem; font-size: .85rem; }
+.eingeklappt-namen { margin-top: .3rem; }
+.trainer-haken { max-height: 14rem; overflow-y: auto; border: 1px solid var(--linie); border-radius: 8px; padding: .4rem .6rem; }
+details.karte summary { cursor: pointer; }
+.check[hidden] { display: none; }
+.check input { flex: none; }
+#fMail .check { align-items: flex-start; display: flex; margin: 0; flex: 1; }
+.mail-option { display: flex; gap: .75rem; align-items: flex-start; padding: .6rem 0; border-bottom: 1px solid #eee; }
+.mail-option:last-of-type { border-bottom: 0; }
+.mail-option .klein-btn { flex: none; }
+#fMail .check input { margin-top: .25rem; }
+.bis17 { margin: .5rem 0 0; font-size: .9rem; color: var(--grau); }
+nav .version { padding: .9rem 1.25rem 1.2rem; font-size: .75rem; color: var(--grau); text-align: center; }
+nav .version a { display: inline; padding: 0; color: var(--rot); text-decoration: underline; }
+
+/* 0.4.0 */
+.seg { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: .4rem 0; }
+.seg label { display: inline-flex; align-items: center; gap: .35rem; margin: 0; font-weight: normal; }
+.mail-zeit { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .3rem 0 0 1.8rem; }
+.mail-zeit select { width: auto; }
+.mail-zeit label { display: inline-flex; align-items: center; gap: .3rem; margin: 0; }
+.termin.abgesagt { opacity: .75; }
+
+/* ---------------- Kochbuch ---------------- */
+nav button.gruppe.kat { text-transform: none; letter-spacing: 0; font-size: .95rem; }
+.suchfeld input { font-size: 1.05rem; padding: .65rem .8rem; }
+.tag-filter { display: flex; flex-wrap: wrap; gap: .1rem; margin: .6rem 0 .2rem; }
+.chip.tag { border: 0; cursor: pointer; color: var(--text); font-weight: normal; padding: .25rem .6rem; }
+.chip.tag.an { background: var(--rot); color: #fff; }
+button.chip { border: 0; cursor: pointer; font-weight: normal; color: var(--text); }
+a.chip { text-decoration: none; color: var(--text); }
+.sub-reiter { display: flex; flex-wrap: wrap; gap: .2rem; margin: -.3rem 0 .6rem; }
+.rezept-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .6rem; }
+.rezept-karte { display: block; color: inherit; text-decoration: none; margin: 0 0 .6rem; }
+.rezept-liste .rezept-karte { margin: 0; }
+.rezept-karte:hover { box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.rk-titel { font-weight: 700; font-size: 1.05rem; margin-bottom: .2rem; }
+.knopfleiste { margin: .5rem 0; }
+.btn { display: inline-block; text-decoration: none; }
+table.zutaten { max-width: 640px; }
+table.zutaten td.menge { font-weight: 700; white-space: nowrap; width: 35%; }
+table.zutaten tr.abschnitt td { text-align: center; font-weight: 700; background: #f4f4f6; }
+ol.schritte { padding-left: 1.6rem; max-width: 720px; }
+ol.schritte li { margin: .35rem 0; line-height: 1.45; }
+.verlauf { margin-top: 1.5rem; }
+.verlauf summary { cursor: pointer; }
+.verlauf-liste { list-style: none; padding: 0; margin: .6rem 0 0; }
+.verlauf-liste > li { border-top: 1px solid var(--linie); padding: .5rem 0; font-size: .92rem; }
+.aenderung { margin: .25rem 0 0 .8rem; }
+.aenderung .feld { font-weight: 600; }
+.alt-text { color: #8a1c1c; text-decoration: line-through; }
+.neu-text { color: var(--gruen); }
+div.alt-text, div.neu-text { margin-left: .8rem; }
+.zut-zeile { display: grid; grid-template-columns: 9rem 1fr auto; gap: .35rem; margin: .25rem 0; align-items: center; }
+.zut-zeile.abschnitt { grid-template-columns: 1fr auto; }
+.zut-zeile.abschnitt input { font-weight: 700; text-align: center; background: #f4f4f6; }
+.zut-knoepfe { white-space: nowrap; }
+.liste-rezepte { padding-left: 1.4rem; margin: 0; }
+.liste-rezepte li { padding: .4rem 0; border-bottom: 1px solid var(--linie); }
+.liste-rezepte li:last-child { border-bottom: 0; }
+.liste-rezepte .aktionen { float: right; white-space: nowrap; }
+.kat-karte .sub { margin: .35rem 0 0 1rem; }
+.ok { color: var(--gruen); font-weight: 600; }
+@media (max-width: 560px) { .zut-zeile { grid-template-columns: 6.5rem 1fr; } .zut-knoepfe { grid-column: 1 / -1; text-align: right; } }

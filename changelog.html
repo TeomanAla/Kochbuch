@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Änderungen – Kochbuch</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    main { margin: 0 auto !important; max-width: 760px; line-height: 1.55; }
+    h2 { border-bottom: 2px solid var(--rot-hell); padding-bottom: .25rem; margin-top: 2rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+    h2 .datum { font-size: .85rem; font-weight: 400; color: var(--grau); }
+    h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
+    li { margin: .25rem 0; }
+  </style>
+</head>
+<body>
+<header><span class="titel">Änderungen – Kochbuch</span><a href="./" style="color:#fff">Zur App</a></header>
+<main>
+<h1>Änderungen</h1>
+<div class="hinweis">
+  <b>So werden die Versionen gezählt (0.X.Y):</b> Eine <b>neue Funktion</b> erhöht X (Y beginnt wieder bei 0),
+  eine <b>Fehlerkorrektur oder Anpassung</b> einer vorhandenen Funktion erhöht Y.
+</div>
+
+<!-- Neue Versionen hier oben einfügen -->
+
+<h2>Version 0.1.0 <span class="datum">3. Dezember 2026</span></h2>
+<ul>
+  <li>Kategorien als Reiter, Subkategorien darunter.</li>
+  <li>Rezepte mit Zutaten-Tabelle (inkl. Abschnitten), nummerierter Zubereitung, Portionen, Zeit, Notizen, Quelle und Tags.</li>
+  <li>Suche und Filter nach Tags.</li>
+  <li>PDF eines Rezepts und gesammeltes PDF einer Liste im Stil von „Teos Kochbuch“ – nur einmal zum Download, nichts wird gespeichert.</li>
+  <li>Private Listen.</li>
+  <li>Änderungsverlauf je Rezept (wer, wann, was).</li>
+  <li>Import aus Word (.docx, Aufbau wie „Teos Kochbuch“) und JSON; Export als JSON und als ganzes Kochbuch-PDF.</li>
+  <li>Rollen: Leser:in (Standard), Redakteur:in, Admin.</li>
+</ul>
+</main>
+</body>
+</html>

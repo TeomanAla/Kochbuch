@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b5541c">
+  <title>Kochbuch</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="kopf" hidden>
+    <button id="menuBtn" class="icon-btn" aria-label="Menü öffnen">☰</button>
+    <span class="titel">Kochbuch</span>
+    <span id="wer" class="wer"></span>
+  </header>
+  <nav id="nav" hidden></nav>
+  <main id="main"><p class="laden">Lädt …</p></main>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="vendor/pdf-lib.min.js"></script>
+  <script src="rezept-pdf.js"></script>
+  <script src="docx-import.js"></script>
+  <script src="teonet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
