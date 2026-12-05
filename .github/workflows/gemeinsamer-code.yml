@@ -1,0 +1,67 @@
+# Holt den gemeinsamen Programmcode aus der Karate-App (TeomanAla/Karate-Trainereinteilung).
+# Die Karate-App ist die einzige Quelle für: teonet.js
+# Diese Dateien bitte NUR dort ändern – hier werden sie bei jedem Abgleich überschrieben.
+# Läuft stündlich und lässt sich unter "Actions" → "Gemeinsamen Code holen" → "Run workflow" sofort starten.
+name: Gemeinsamen Code holen
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: gemeinsamer-code
+  cancel-in-progress: false
+
+jobs:
+  abgleich:
+    runs-on: ubuntu-latest
+    env:
+      DATEIEN: teonet.js
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Karate-App holen
+        uses: actions/checkout@v4
+        with:
+          repository: TeomanAla/Karate-Trainereinteilung
+          path: _quelle
+
+      - name: Dateien übernehmen
+        id: abgleich
+        run: |
+          for f in $DATEIEN; do cp "_quelle/$f" "$f"; done
+          rm -rf _quelle
+          if git diff --quiet; then
+            echo "Alles aktuell."
+            echo "neu=nein" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # sw.js ändern, damit Browser den Service Worker neu laden und den Cache auffrischen
+          # (die Versionsnummer im CACHE-Namen bleibt unangetastet)
+          stand=$(cat $DATEIEN | sha256sum | cut -c1-12)
+          if grep -q '^// Gemeinsamer Code: ' sw.js; then
+            sed -i "s|^// Gemeinsamer Code: .*|// Gemeinsamer Code: $stand|" sw.js
+          else
+            printf '// Gemeinsamer Code: %s\n' "$stand" >> sw.js
+          fi
+          git diff --stat
+          echo "neu=ja" >> "$GITHUB_OUTPUT"
+
+      - name: Speichern
+        if: steps.abgleich.outputs.neu == 'ja'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Gemeinsamen Code aus der Karate-App übernommen"
+          git push
+
+      - name: Seite neu veröffentlichen
+        if: steps.abgleich.outputs.neu == 'ja'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Neuaufbau wird ohnehin durch den Push ausgelöst."
