@@ -54,8 +54,7 @@
       for (const k of n.childNodes) {
         if (k.namespaceURI !== W) continue;
         if (k.localName === 't') t += k.textContent;
-        else if (k.localName === 'tab') t += ' ';
-        else if (k.localName === 'br' || k.localName === 'cr') t += ' ';
+        else if (['tab', 'br', 'cr'].includes(k.localName)) t += ' ';
         else if (k.localName === 'noBreakHyphen') t += '-';
         else if (['delText', 'instrText', 'fldChar'].includes(k.localName)) continue;
         else lauf(k);
@@ -98,9 +97,7 @@
           spanne: Number(attr(kind(kind(tc, 'tcPr') || tc, 'gridSpan'), 'val')) || 1,
         })));
         bloecke.push({ art: 'tabelle', zeilen });
-      } else if (el.localName === 'sdt') {
-        // Inhaltsverzeichnis o. ä. – überspringen
-      }
+      }   // sonstiges (z. B. Inhaltsverzeichnis) wird übersprungen
     }
     return bloecke;
   }
@@ -130,8 +127,7 @@
   function rezepteAusBloecken(bloecke) {
     const rezepte = [], warnungen = [];
     let kat = '', sub = '', r = null, modus = '';
-    const hats = bloecke.filter((b) => b.art === 'p').map((b) => b.stil);
-    const mitH3 = hats.includes('h3');
+    const mitH3 = bloecke.some((b) => b.art === 'p' && b.stil === 'h3');
     const neu = (titel) => {
       r = { titel, kategorie: kat, subkategorie: sub, portionen: '', zutaten: [], zubereitung: [], notizen: '', tags: [] };
       rezepte.push(r); modus = '';

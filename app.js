@@ -2,7 +2,7 @@
 'use strict';
 
 // Versionsnummer 0.X.Y – neue Funktion: X + 1 (Y auf 0); Fehlerkorrektur oder Anpassung: Y + 1
-const VERSION = '0.1.1';
+const VERSION = '0.1.2';
 
 const CFG = window.KOCHBUCH_CONFIG;
 const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
@@ -51,6 +51,8 @@ function zeigeModal(titel, inhalt, binden) {
     if (binden) binden($('.modal-inhalt', hg), zu);
   });
 }
+const hinweisModal = (titel, inhalt) => zeigeModal(titel, inhalt + '<p><button data-ok>OK</button></p>',
+  (el, zu) => { $('[data-ok]', el).onclick = () => zu(); });
 const frage = (titel, text, ja = 'Ja', nein = 'Abbrechen') => zeigeModal(titel, `<p>${text}</p>
   <div class="zeile" style="margin-top:1rem"><button data-ja>${esc(ja)}</button><button class="zweit" data-nein>${esc(nein)}</button></div>`,
 (el, zu) => { $('[data-ja]', el).onclick = () => zu(true); $('[data-nein]', el).onclick = () => zu(false); });
@@ -75,11 +77,12 @@ const katOptionen = (gew) => `<option value="">– ohne Kategorie –</option>` 
 const alleTags = () => [...new Set(S.rezepte.flatMap((r) => r.tags))].sort((a, b) => a.localeCompare(b, 'de'));
 const nachTitel = (a, b) => a.titel.localeCompare(b.titel, 'de');
 
+const ladeListen = () => q(sb.from('listen').select('*, listen_rezepte(rezept_id, position)').eq('besitzer', S.me.id).order('erstellt'));
 async function ladeDaten() {
   const [k, r, l, e] = await Promise.all([
     q(sb.from('kategorien').select('*').order('sortierung')),
     q(sb.from('rezepte').select('*')),
-    q(sb.from('listen').select('*, listen_rezepte(rezept_id, position)').eq('besitzer', S.me.id).order('erstellt')),
+    ladeListen(),
     q(sb.from('einstellungen').select('*').eq('id', 1).maybeSingle()),
   ]);
   S.kategorien = k; S.rezepte = r.sort(nachTitel); S.listen = l; if (e) S.einst = e;
@@ -127,10 +130,11 @@ function seiten() {
   return l;
 }
 
+// eingeklappte Menügruppen (im Browser gemerkt)
+function navZu() { try { return JSON.parse(localStorage.getItem('kbNavZu') || '[]'); } catch { return []; } }
 function zeichneNav(aktiv) {
   const nav = $('#nav');
-  let zu = [];
-  try { zu = JSON.parse(localStorage.getItem('kbNavZu') || '[]'); } catch (e) { zu = []; }
+  const zu = navZu();
   let html = '', gruppe = '';
   for (const s of (darfLesen() ? seiten() : seiten().filter((x) => ['konto', 'profil'].includes(x.id)))) {
     if (s.gruppe !== gruppe) {
@@ -153,9 +157,8 @@ function zeichneNav(aktiv) {
     const offen = b.getAttribute('aria-expanded') !== 'true';
     b.setAttribute('aria-expanded', String(offen));
     b.nextElementSibling.hidden = !offen;
-    let liste = [];
-    try { liste = JSON.parse(localStorage.getItem('kbNavZu') || '[]'); } catch (e) { liste = []; }
-    liste = liste.filter((x) => x !== b.dataset.gruppe); if (!offen) liste.push(b.dataset.gruppe);
+    const liste = navZu().filter((x) => x !== b.dataset.gruppe);
+    if (!offen) liste.push(b.dataset.gruppe);
     try { localStorage.setItem('kbNavZu', JSON.stringify(liste)); } catch (e) { /* egal */ }
   });
   $$('a', nav).forEach((a) => a.addEventListener('click', () => nav.classList.remove('offen')));
@@ -228,8 +231,8 @@ async function seiteKategorie(id) {
   if (id === 'ohne') return suchListe('Ohne Kategorie', S.rezepte.filter((r) => !kat(r.kategorie_id)));
   const k = kat(id);
   if (!k) { location.hash = '#suche'; return; }
-  const ids = [k.id, ...subKats(k.id).map((s) => s.id)];
   const subs = subKats(k.id);
+  const ids = [k.id, ...subs.map((s) => s.id)];
   const hinweis = !k.eltern_id && subs.length ? `<div class="sub-reiter">${subs.map((s) => `<a class="chip" href="#k/${s.id}">${esc(s.name)} (${S.rezepte.filter((r) => r.kategorie_id === s.id).length})</a>`).join('')}</div>` : '';
   suchListe(katPfad(k.id), S.rezepte.filter((r) => ids.includes(r.kategorie_id)), hinweis);
 }
@@ -332,7 +335,7 @@ async function zuListeDialog(rezeptIds) {
             if (l && l.listen_rezepte.some((x) => x.rezept_id === rezeptIds[0])) await q(sb.from('listen_rezepte').delete().eq('liste_id', lid).eq('rezept_id', rezeptIds[0]));
           }
         }
-        S.listen = await q(sb.from('listen').select('*, listen_rezepte(rezept_id, position)').eq('besitzer', S.me.id).order('erstellt'));
+        S.listen = await ladeListen();
         toast('Listen gespeichert'); zu();
       } catch (e) { fehler(e); }
     };
@@ -368,7 +371,7 @@ async function seiteListe(id) {
       <span class="aktionen"><button class="zweit klein-btn" data-hoch ${i ? '' : 'disabled'} aria-label="nach oben">↑</button><button class="zweit klein-btn" data-runter ${i < eintraege.length - 1 ? '' : 'disabled'} aria-label="nach unten">↓</button>
       <button class="zweit klein-btn" data-weg aria-label="aus der Liste entfernen">✕</button></span></li>`).join('')}</ol></div>`
     : '<p class="leer">Die Liste ist leer. Öffne ein Rezept und tippe auf „➕ Zu Liste“.</p>'}`;
-  const neuLaden = async () => { S.listen = await q(sb.from('listen').select('*, listen_rezepte(rezept_id, position)').eq('besitzer', S.me.id).order('erstellt')); seiteListe(id); };
+  const neuLaden = async () => { S.listen = await ladeListen(); seiteListe(id); };
   const reihenfolge = async (ids) => {
     for (const [i, rid] of ids.entries()) await q(sb.from('listen_rezepte').update({ position: i + 1 }).eq('liste_id', id).eq('rezept_id', rid));
     neuLaden();
@@ -398,15 +401,16 @@ async function seiteListe(id) {
 }
 
 // ------------------------------------------------------------------ Rezept bearbeiten / neu
+const ZUT_KNOEPFE = '<span class="zut-knoepfe"><button type="button" class="zweit klein-btn" data-auf aria-label="nach oben">↑</button><button type="button" class="zweit klein-btn" data-ab aria-label="nach unten">↓</button><button type="button" class="zweit klein-btn" data-x aria-label="entfernen">✕</button></span>';
 const zutatZeile = (z = { menge: '', zutat: '' }) => z.abschnitt !== undefined && z.abschnitt !== null
   ? `<div class="zut-zeile abschnitt"><input data-abschnitt value="${esc(z.abschnitt)}" placeholder="Abschnitt, z. B. Füllung" aria-label="Abschnitt">
-      <span class="zut-knoepfe"><button type="button" class="zweit klein-btn" data-auf aria-label="nach oben">↑</button><button type="button" class="zweit klein-btn" data-ab aria-label="nach unten">↓</button><button type="button" class="zweit klein-btn" data-x aria-label="entfernen">✕</button></span></div>`
+      ${ZUT_KNOEPFE}</div>`
   : `<div class="zut-zeile"><input data-menge value="${esc(z.menge || '')}" placeholder="Menge" aria-label="Menge"><input data-zutat value="${esc(z.zutat || '')}" placeholder="Zutat" aria-label="Zutat">
-      <span class="zut-knoepfe"><button type="button" class="zweit klein-btn" data-auf aria-label="nach oben">↑</button><button type="button" class="zweit klein-btn" data-ab aria-label="nach unten">↓</button><button type="button" class="zweit klein-btn" data-x aria-label="entfernen">✕</button></span></div>`;
+      ${ZUT_KNOEPFE}</div>`;
 
 async function seiteBearbeiten(id) {
   if (!darfSchreiben()) { location.hash = id ? '#r/' + id : '#suche'; return; }
-  const r = id ? S.rezepte.find((x) => x.id === id) : { titel: '', kategorie_id: location.hash.includes('?k=') ? null : null, tags: [], zutaten: [{ menge: '', zutat: '' }], zubereitung: [], portionen: '', zeit: '', notizen: '', quelle: '' };
+  const r = id ? S.rezepte.find((x) => x.id === id) : { titel: '', kategorie_id: null, tags: [], zutaten: [{ menge: '', zutat: '' }], zubereitung: [], portionen: '', zeit: '', notizen: '', quelle: '' };
   if (!r) { location.hash = '#suche'; return; }
   const geaendertVorher = r.geaendert;
   main().innerHTML = `<h1>${id ? 'Rezept bearbeiten' : 'Neues Rezept'}</h1>
@@ -541,7 +545,7 @@ async function seiteImport() {
     try {
       let rezepte, warnungen = [];
       if (/\.docx$/i.test(f.name)) ({ rezepte, warnungen } = await DocxImport.lesenDocx(f));
-      else rezepte = normalisieren(JSON.parse(await f.text()));
+      else rezepte = JSON.parse(await f.text());
       rezepte = normalisieren(rezepte);
       if (!rezepte.length) { v.innerHTML = '<p class="fehler">In der Datei wurden keine Rezepte gefunden.</p>'; return; }
       const vorhanden = new Set(S.rezepte.map((r) => r.titel.toLowerCase()));
@@ -569,7 +573,7 @@ async function seiteImport() {
         if (!auswahl.length) return toast('Bitte mindestens ein Rezept auswählen.');
         $('#impLos').disabled = true;
         try {
-          let summe = { rezepte: 0, neue_kategorien: 0, ohne_kategorie: 0 };
+          const summe = { rezepte: 0, neue_kategorien: 0, ohne_kategorie: 0 };
           for (let i = 0; i < auswahl.length; i += 40) {
             const e2 = await q(sb.rpc('importieren', { p_rezepte: auswahl.slice(i, i + 40), p_kategorien_anlegen: !!$('#katAnlegen')?.checked }));
             Object.keys(summe).forEach((k) => { summe[k] += e2[k] || 0; });
@@ -655,7 +659,7 @@ async function seiteKategorien() {
       try { await q(sb.from('kategorien').update({ name: n.trim() }).eq('id', id)); neu(); } catch (err) { fehler(err); }
     };
     knopf('loe').onclick = async () => {
-      if (anzahl(id) || subKats(id).length) return zeigeModal('Löschen nicht möglich', `<p>„${esc(k.name)}“ ist nicht leer. Verschiebe zuerst die Rezepte${subKats(id).length ? ' und Subkategorien' : ''} oder lösche sie.</p><p><button data-ok>OK</button></p>`, (m, zu) => { $('[data-ok]', m).onclick = () => zu(); });
+      if (anzahl(id) || subKats(id).length) return hinweisModal('Löschen nicht möglich', `<p>„${esc(k.name)}“ ist nicht leer. Verschiebe zuerst die Rezepte${subKats(id).length ? ' und Subkategorien' : ''} oder lösche sie.</p>`);
       if (!(await frage('Kategorie löschen?', `„${esc(k.name)}“ wirklich löschen?`, 'Ja, löschen'))) return;
       try { await q(sb.from('kategorien').delete().eq('id', id)); toast('Gelöscht'); neu(); } catch (err) { fehler(err); }
     };
@@ -751,7 +755,7 @@ async function start() {
   S.me = { id: session.user.id, name: '', rollen: [] };
   let p;
   try { p = await ladeMich(); } catch (e) { fehler(e); }
-  if (!p) { main().innerHTML = '<p class="fehler">Dein Kochbuch-Profil wurde nicht gefunden. Ist die Datenbank (kochbuch.sql) eingerichtet und das Schema „kochbuch“ freigegeben?</p>'; return; }
+  if (!p) { main().innerHTML = '<p class="fehler">Dein Kochbuch-Profil wurde nicht gefunden. Ist die Datenbank eingerichtet und das Schema „kochbuch“ freigegeben?</p>'; return; }
   if (p.aktiv === false) { await sb.auth.signOut(); S.me = null; return TeoNet.anmeldeSeite('login', 'Du bist im Kochbuch inaktiv geschaltet. Bitte wende dich an eine:n Admin.'); }
   if (darfLesen()) { try { await ladeDaten(); } catch (e) { fehler(e); } }
   $('#kopf').hidden = false; $('#nav').hidden = false;

@@ -22,7 +22,6 @@ window.TeoNet = (() => {
   const tn = () => (C.sb.schema ? C.sb.schema('public') : C.sb);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $ = (sel, el = document) => el.querySelector(sel);
-  const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
   const zeigeToast = (t, ms = 2800) => { const el = $('#toast'); if (!el) return alert(t); el.textContent = t; el.classList.add('zeigen'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('zeigen'), ms); };
 
   function init(opts) { C = opts; marke(); }
@@ -60,7 +59,7 @@ window.TeoNet = (() => {
     if (!error) { if (data?.error) throw new Error(data.error); return data; }
     let status = error.context?.status, text = '';
     try { const b = await error.context.json(); text = b.error || b.message || ''; } catch { /* leer */ }
-    if (status === 404) throw new Error('Die Edge Function „teonet“ ist noch nicht eingerichtet (siehe EINRICHTUNG.md).');
+    if (status === 404) throw new Error('Die Edge Function „teonet“ ist noch nicht eingerichtet.');
     if (status === 401 && !text) throw new Error('Die Edge Function „teonet“ lehnt den Aufruf ab. In Supabase bei „teonet“ „Verify JWT“ ausschalten.');
     throw new Error(text || error.message || 'Unbekannter Fehler');
   }
@@ -73,7 +72,7 @@ window.TeoNet = (() => {
       tn().from('konten').select('*').eq('id', uid).maybeSingle(),
       tn().from('mitgliedschaften').select('*').eq('konto_id', uid).eq('gruppe_id', C.gruppe).maybeSingle(),
     ]);
-    if (k.error) throw new Error(/konten/.test(k.error.message) ? 'TeoNet ist in der Datenbank noch nicht eingerichtet (teonet.sql ausführen).' : k.error.message);
+    if (k.error) throw new Error(/konten/.test(k.error.message) ? 'TeoNet ist in der Datenbank noch nicht eingerichtet.' : k.error.message);
     return { konto: k.data, mitglied: m.data };
   }
 
