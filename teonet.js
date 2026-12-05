@@ -13,6 +13,11 @@
  *     nachAnmeldung: async () => {},           // App neu starten
  *     registrierung: true,                     // false = nur Anmelden (z. B. Superadmin-App)
  *   });
+ *
+ * Weitere Bausteine für die Apps:
+ *   TeoNet.spamHinweis              – Hinweis „Spam-/Junk-Ordner prüfen“ für Felder mit E-Mail-Adresse
+ *   TeoNet.registrierungKarte(el, { gruppe, nurAnsicht })
+ *                                    – Einstellung „Registrierungen genehmigen“ (neue / bestehende Konten) einer App
  */
 'use strict';
 
@@ -25,6 +30,15 @@ window.TeoNet = (() => {
   const zeigeToast = (t, ms = 2800) => { const el = $('#toast'); if (!el) return alert(t); el.textContent = t; el.classList.add('zeigen'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('zeigen'), ms); };
 
   function init(opts) { C = opts; marke(); }
+
+  // Hinweis unter jedem Feld für eine E-Mail-Adresse
+  const spamHinweis = '<p class="klein tn-spam">Kommt keine E-Mail an? Bitte auch im <b>Spam- bzw. Junk-Ordner</b> nachsehen und die Adresse als sicheren Absender markieren.</p>';
+
+  // Einstellungen der App (Tabelle „gruppen“, für alle lesbar); bei Fehler: bisheriges Verhalten
+  async function gruppeLaden(id = C.gruppe) {
+    try { const { data } = await tn().from('gruppen').select('*').eq('id', id).maybeSingle(); return data || {}; }
+    catch { return {}; }
+  }
 
   // Logo der App für Überschriften: App-Icon (logoBild), sonst Emoji (logo)
   const logoHtml = () => C.logoBild
@@ -100,9 +114,11 @@ window.TeoNet = (() => {
         <p class="klein" style="margin-top:0">Gib einen <b>Benutzernamen</b>, eine <b>E-Mail-Adresse</b> oder beides an. Anmelden kannst du dich später mit beidem.</p>
         <label for="tnName">Benutzername</label><input id="tnName" autocomplete="username" maxlength="30">
         <label for="tnMail">E-Mail-Adresse</label><input id="tnMail" type="email" autocomplete="email">
+        ${spamHinweis}
         <label for="tnPw">Passwort (mindestens 6 Zeichen)</label><input id="tnPw" type="password" minlength="6" required autocomplete="new-password">
         <label for="tnPw2">Passwort wiederholen</label><input id="tnPw2" type="password" minlength="6" required autocomplete="new-password">
         ${C.pflichtHtml ? `<h3 style="margin:1rem 0 .2rem">Angaben für ${esc(C.appName)}</h3>${await C.pflichtHtml('')}` : ''}
+        ${(await gruppeLaden()).genehmigung_neu ? `<p class="klein">Nach dem Anlegen muss dich ein:e Admin von ${esc(C.appName)} freischalten. Bis dahin siehst du eine Warteseite.</p>` : ''}
         <p style="margin-top:1rem"><button type="submit">Konto anlegen</button> <button type="button" class="zweit" id="tnZurueck">Zurück</button></p>
         <p id="tnFehler" class="fehler"></p></form>`;
     } else {
@@ -149,13 +165,16 @@ window.TeoNet = (() => {
   // ---------------------------------------------------------------- Angemeldet, aber noch kein Zugang zu dieser App
   async function zugangSeite(konto) {
     kopfWeg();
+    const g = await gruppeLaden();
+    const sofort = g.genehmigung_bestehend === false;   // ohne Freischaltung: gleich mit der Standardrolle
     main().innerHTML = `<div class="anmelde karte" style="max-width:460px">
       <h1>${logoHtml()} ${esc(C.appName)}</h1>
-      <p>Hallo <b>${esc(konto?.benutzername || konto?.email || '')}</b>! Mit deinem TeoNet-Konto hast du noch keinen Zugang zu <b>${esc(C.appName)}</b>.</p>
+      <p>Du bist als <b>${esc(konto?.benutzername || konto?.email || '')}</b> angemeldet, hast mit deinem TeoNet-Konto aber noch keinen Zugang zu <b>${esc(C.appName)}</b>.</p>
       <form id="tnZugang">
         ${C.pflichtHtml ? await C.pflichtHtml(konto?.benutzername || '') : ''}
-        <p class="klein">Nach dem Absenden bekommen die Admins von ${esc(C.appName)} deine Anfrage. Sie vergeben dir dann deine Rollen.</p>
-        <p><button type="submit">Zugang beantragen</button> <button type="button" class="zweit" id="tnAus">Abmelden</button></p>
+        <p class="klein">${sofort ? `Nach dem Absenden kannst du ${esc(C.appName)} gleich nutzen.`
+          : `Nach dem Absenden bekommen die Admins von ${esc(C.appName)} deine Anfrage. Sie vergeben dir dann deine Rollen.`}</p>
+        <p><button type="submit">${sofort ? 'Zugang anlegen' : 'Zugang beantragen'}</button> <button type="button" class="zweit" id="tnAus">Abmelden</button></p>
         <p id="tnFehler" class="fehler"></p></form></div>`;
     $('#tnAus').onclick = abmelden;
     $('#tnZugang').onsubmit = async (e) => {
@@ -174,8 +193,8 @@ window.TeoNet = (() => {
     kopfWeg();
     main().innerHTML = `<div class="anmelde karte" style="max-width:460px">
       <h1>${logoHtml()} ${esc(C.appName)}</h1>
-      <p>Hallo <b>${esc(konto?.benutzername || konto?.email || '')}</b>!</p>
-      <div class="hinweis">⏳ Deine Anfrage für <b>${esc(C.appName)}</b> ist angekommen und wird von den Admins bearbeitet.
+      <p class="klein">Angemeldet als <b>${esc(konto?.benutzername || konto?.email || '')}</b></p>
+      <div class="hinweis">Deine Anfrage für <b>${esc(C.appName)}</b> ist angekommen und wird von den Admins bearbeitet.
         Sobald du freigeschaltet bist, kannst du die App hier ganz normal nutzen.</div>
       <p><button id="tnNeu">Erneut prüfen</button> <button class="zweit" id="tnAus">Abmelden</button></p></div>`;
     $('#tnNeu').onclick = () => C.nachAnmeldung();
@@ -187,7 +206,7 @@ window.TeoNet = (() => {
     kopfWeg();
     main().innerHTML = `<div class="anmelde karte">
       <h1>${logoHtml()} Neues Passwort</h1>
-      <p>Hallo <b>${esc(konto?.benutzername || konto?.email || '')}</b>! Dein Passwort wurde zurückgesetzt. Bitte wähle jetzt ein eigenes.</p>
+      <p>Das Passwort für <b>${esc(konto?.benutzername || konto?.email || '')}</b> wurde zurückgesetzt. Bitte wähle jetzt ein eigenes.</p>
       <form id="tnPwForm">
         <label for="tnPw">Neues Passwort (mindestens 6 Zeichen)</label><input id="tnPw" type="password" minlength="6" required autocomplete="new-password">
         <label for="tnPw2">Wiederholen</label><input id="tnPw2" type="password" minlength="6" required autocomplete="new-password">
@@ -233,6 +252,7 @@ window.TeoNet = (() => {
           <div><label for="tnMail">E-Mail-Adresse</label><input id="tnMail" type="email" value="${esc(konto?.email || '')}" autocomplete="email"></div>
         </div>
         <p class="klein">Die E-Mail-Adresse hier ist für die Anmeldung (und bei Superadmins für TeoNet-Meldungen). Für Benachrichtigungen einer App gibt es im jeweiligen Profil eine eigene Adresse.</p>
+        ${spamHinweis}
         <p><button type="submit">Speichern</button></p></form></div>
       <h2>Passwort ändern</h2>
       <div class="karte"><form id="tnPwForm" class="raster">
@@ -258,6 +278,35 @@ window.TeoNet = (() => {
     };
   }
 
+  // ---------------------------------------------------------------- Einstellung „Registrierungen genehmigen“ (Admins der App, Superadmins)
+  // el: Element, in das die Karte kommt; gruppe: ID der App (Standard: diese App); nurAnsicht: nur anzeigen
+  async function registrierungKarte(el, { gruppe = C.gruppe, nurAnsicht = false } = {}) {
+    if (!el) return;
+    const g = await gruppeLaden(gruppe);
+    if (!g.id) { el.innerHTML = ''; return; }
+    const neu = !!g.genehmigung_neu, best = g.genehmigung_bestehend !== false;
+    el.innerHTML = `<div class="karte tn-reg">
+      <p style="margin-top:0"><b>Registrierungen genehmigen</b></p>
+      ${g.registrierung_offen === false ? '<p class="klein">Für diese App ist die Registrierung derzeit ganz abgeschaltet (Superadmin-App → Apps).</p>' : ''}
+      <label class="check"><input type="checkbox" data-tn-neu ${neu ? 'checked' : ''} ${nurAnsicht ? 'disabled' : ''}>
+        <span><b>Neue TeoNet-Konten</b> müssen freigeschaltet werden</span></label><br>
+      <label class="check"><input type="checkbox" data-tn-best ${best ? 'checked' : ''} ${nurAnsicht ? 'disabled' : ''}>
+        <span><b>Bestehende TeoNet-Konten</b> (aus einer anderen TeoNet-App) müssen freigeschaltet werden</span></label>
+      <p class="klein" style="margin-bottom:0">Angehakt: die Person erscheint als Anfrage ohne Rolle, bis ein:e Admin eine Rolle vergibt. Nicht angehakt: sie bekommt sofort die Standardrolle. Admins und Superadmins werden in beiden Fällen verständigt.</p></div>`;
+    if (nurAnsicht) return;
+    const speichern = async (e) => {
+      const cb = e.target;
+      try {
+        const { error } = await tn().rpc('registrierung_einstellen', { p_gruppe: gruppe,
+          p_neu: $('[data-tn-neu]', el).checked, p_bestehend: $('[data-tn-best]', el).checked });
+        if (error) throw error;
+        zeigeToast('Gespeichert');
+      } catch (err) { cb.checked = !cb.checked; zeigeToast('Fehler: ' + (err.message || err), 5000); }
+    };
+    $('[data-tn-neu]', el).onchange = speichern;
+    $('[data-tn-best]', el).onchange = speichern;
+  }
+
   // ---------------------------------------------------------------- TeoNet-Popups beim Öffnen
   async function nachrichten(zeigeModal) {
     const uid = (await C.sb.auth.getUser()).data.user?.id;
@@ -270,5 +319,6 @@ window.TeoNet = (() => {
     await tn().from('teonet_nachrichten').update({ gelesen: true }).in('id', data.map((n) => n.id));
   }
 
-  return { init, marke, logoHtml, status, anmeldeSeite, zugangSeite, warteSeite, passwortSeite, kontoSeite, nachrichten, abmelden, funktion };
+  return { init, marke, logoHtml, status, anmeldeSeite, zugangSeite, warteSeite, passwortSeite, kontoSeite, nachrichten, abmelden, funktion,
+    spamHinweis, registrierungKarte };
 })();
