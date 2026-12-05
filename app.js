@@ -2,7 +2,7 @@
 'use strict';
 
 // Versionsnummer 0.X.Y – neue Funktion: X + 1 (Y auf 0); Fehlerkorrektur oder Anpassung: Y + 1
-const VERSION = '0.1.2';
+const VERSION = '0.1.3';
 
 const CFG = window.KOCHBUCH_CONFIG;
 const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
