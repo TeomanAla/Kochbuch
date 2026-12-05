@@ -2,7 +2,7 @@
 'use strict';
 
 // Versionsnummer 0.X.Y – neue Funktion: X + 1 (Y auf 0); Fehlerkorrektur oder Anpassung: Y + 1
-const VERSION = '0.1.3';
+const VERSION = '0.1.4';
 
 const CFG = window.KOCHBUCH_CONFIG;
 const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
@@ -26,6 +26,21 @@ const ROLLENNAME = Object.fromEntries(ROLLEN);
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Strich-Symbole (lucide, 24er-Raster) statt Emojis, wie in der Karate-App; .ico in styles.css verfeinert Größe und Farbe
+const ICONS = {
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  uhr: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  besteck: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  datei: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  stift: '<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/>',
+  muell: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  liste: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  ordner: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+};
+const ico = (n) => `<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.2em" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 const main = () => $('#main');
 function toast(text, ms = 2800) {
   const t = $('#toast'); t.textContent = text; t.classList.add('zeigen');
@@ -42,7 +57,7 @@ function zeigeModal(titel, inhalt, binden) {
     const hg = document.createElement('div');
     hg.className = 'modal-hg';
     hg.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(titel)}">
-      <div class="modal-kopf"><h2>${esc(titel)}</h2><button class="icon-btn" data-zu aria-label="Schließen">✕</button></div>
+      <div class="modal-kopf"><h2>${esc(titel)}</h2><button class="icon-btn" data-zu aria-label="Schließen">${ico('x')}</button></div>
       <div class="modal-inhalt">${inhalt}</div></div>`;
     document.body.appendChild(hg);
     const zu = (wert) => { hg.remove(); fertig(wert); };
@@ -95,12 +110,12 @@ function dlEntfernen() {
   URL.revokeObjectURL(dlLink.href); dlLink.remove(); dlLink = null;
   document.removeEventListener('click', dlKlickAnderswo, true);
 }
-function dlKlickAnderswo(e) { if (dlLink && e.target !== dlLink) dlEntfernen(); }
+function dlKlickAnderswo(e) { if (dlLink && !dlLink.contains(e.target)) dlEntfernen(); }
 window.addEventListener('hashchange', dlEntfernen);
 function downloadAnbieten(ziel, bytes, name, typ = 'application/pdf') {
   dlEntfernen();
   const a = document.createElement('a');
-  a.className = 'btn download'; a.textContent = '⬇ ' + name + ' herunterladen';
+  a.className = 'btn download'; a.innerHTML = ico('download') + ' ' + esc(name) + ' herunterladen';
   a.href = URL.createObjectURL(new Blob([bytes], { type: typ }));
   a.download = name;
   a.onclick = () => setTimeout(dlEntfernen, 500);
@@ -115,7 +130,7 @@ function seiten() {
   l.push({ id: 'listen', titel: 'Meine Listen', gruppe: 'Rezepte' });
   if (darfSchreiben()) l.push({ id: 'neu', titel: '+ Neues Rezept', gruppe: 'Rezepte' });
   for (const h of hauptKats()) {
-    const g = '📂 ' + h.name;
+    const g = h.name;
     l.push({ id: 'k/' + h.id, titel: subKats(h.id).length ? 'Alle' : 'Alle Rezepte', gruppe: g, kat: true });
     for (const s of subKats(h.id)) l.push({ id: 'k/' + s.id, titel: s.name, gruppe: g, kat: true });
   }
@@ -198,7 +213,7 @@ function rezeptKarten(liste) {
   if (!liste.length) return '<p class="leer">Keine Rezepte gefunden.</p>';
   return `<div class="rezept-liste">${liste.map((r) => `<a class="karte rezept-karte" href="#r/${r.id}">
     <div class="rk-titel">${esc(r.titel)}</div>
-    <div class="klein">${esc(katPfad(r.kategorie_id) || 'ohne Kategorie')}${r.portionen ? ' · ' + esc(r.portionen) : ''}${r.zeit ? ' · ⏱ ' + esc(r.zeit) : ''}</div>
+    <div class="klein">${esc(katPfad(r.kategorie_id) || 'ohne Kategorie')}${r.portionen ? ' · ' + esc(r.portionen) : ''}${r.zeit ? ' · ' + ico('uhr') + ' ' + esc(r.zeit) : ''}</div>
     ${r.tags.length ? `<div>${r.tags.map((t) => `<span class="chip">#${esc(t)}</span>`).join('')}</div>` : ''}</a>`).join('')}</div>`;
 }
 
@@ -208,7 +223,7 @@ function suchListe(titel, basis, hinweis = '') {
   main().innerHTML = `<h1>${esc(titel)}</h1>${hinweis}
     <div class="suchfeld"><input id="such" type="search" placeholder="Suchen: Titel, Zutat, Zubereitung, Tag …" value="${esc(S.suche)}" aria-label="Suchen" autocomplete="off"></div>
     ${tags.length ? `<div class="tag-filter" aria-label="Nach Tags filtern">${tags.map((t) => `<button type="button" class="chip tag${S.tags.has(t) ? ' an' : ''}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}
-      ${S.tags.size ? '<button type="button" class="chip" id="tagsWeg">✕ Filter löschen</button>' : ''}</div>` : ''}
+      ${S.tags.size ? `<button type="button" class="chip" id="tagsWeg">${ico('x')} Filter löschen</button>` : ''}</div>` : ''}
     <p class="klein" id="anzahl"></p><div id="ergebnis"></div>`;
   const zeigen = () => {
     const l = basis.filter((r) => treffer(r, S.suche, S.tags));
@@ -265,10 +280,10 @@ async function seiteRezept(id) {
     <p class="klein"><a href="${kat(r.kategorie_id) ? '#k/' + r.kategorie_id : '#suche'}">← ${esc(katPfad(r.kategorie_id) || 'Alle Rezepte')}</a></p>
     <h1>${esc(r.titel)}</h1>
     ${r.tags.length ? `<p>${r.tags.map((t) => `<a class="chip" href="#suche" data-tag="${esc(t)}">#${esc(t)}</a>`).join('')}</p>` : ''}
-    ${r.portionen || r.zeit ? `<p class="klein">${r.portionen ? '🍽 ' + esc(r.portionen) : ''}${r.portionen && r.zeit ? ' · ' : ''}${r.zeit ? '⏱ ' + esc(r.zeit) : ''}</p>` : ''}
+    ${r.portionen || r.zeit ? `<p class="klein">${r.portionen ? ico('besteck') + ' ' + esc(r.portionen) : ''}${r.portionen && r.zeit ? ' · ' : ''}${r.zeit ? ico('uhr') + ' ' + esc(r.zeit) : ''}</p>` : ''}
     <div class="zeile knopfleiste">
-      <button id="pdf">📄 PDF</button><button class="zweit" id="zurListe">➕ Zu Liste</button>
-      ${darfSchreiben() ? `<a class="btn zweit" href="#r/${r.id}/bearbeiten">✏️ Bearbeiten</a><button class="zweit" id="loe">🗑 Löschen</button>` : ''}
+      <button id="pdf">${ico('datei')} PDF</button><button class="zweit" id="zurListe">${ico('plus')} Zu Liste</button>
+      ${darfSchreiben() ? `<a class="btn zweit" href="#r/${r.id}/bearbeiten">${ico('stift')} Bearbeiten</a><button class="zweit" id="loe">${ico('muell')} Löschen</button>` : ''}
     </div><div id="dlZiel"></div>
     <h2>Zutaten</h2>
     ${zutaten.length ? `<div class="tabelle-scroll"><table class="zutaten"><thead><tr><th>Menge</th><th>Zutat</th></tr></thead><tbody>
@@ -346,9 +361,9 @@ async function zuListeDialog(rezeptIds) {
 async function seiteListen() {
   dlEntfernen();
   main().innerHTML = `<h1>Meine Listen</h1>
-    <p class="hinweis">Deine Listen sind privat. Rezepte fügst du beim Rezept mit „➕ Zu Liste“ hinzu. Jede Liste kannst du als gesammeltes PDF herunterladen.</p>
+    <p class="hinweis">Deine Listen sind privat. Rezepte fügst du beim Rezept mit „Zu Liste“ hinzu. Jede Liste kannst du als gesammeltes PDF herunterladen.</p>
     <div class="karte"><form id="fListe" class="zeile"><input id="lName" maxlength="80" placeholder="Name der neuen Liste" required style="flex:1"><button type="submit">Liste anlegen</button></form></div>
-    ${S.listen.length ? S.listen.map((l) => `<a class="karte rezept-karte" href="#listen/${l.id}"><div class="rk-titel">📋 ${esc(l.name)}</div>
+    ${S.listen.length ? S.listen.map((l) => `<a class="karte rezept-karte" href="#listen/${l.id}"><div class="rk-titel">${ico('liste')} ${esc(l.name)}</div>
       <div class="klein">${l.listen_rezepte.length} Rezept${l.listen_rezepte.length === 1 ? '' : 'e'}</div></a>`).join('') : '<p class="leer">Noch keine Listen.</p>'}`;
   $('#fListe').onsubmit = async (e) => {
     e.preventDefault();
@@ -363,14 +378,14 @@ async function seiteListe(id) {
   if (!l) { location.hash = '#listen'; return; }
   const eintraege = l.listen_rezepte.slice().sort((a, b) => a.position - b.position).map((x) => S.rezepte.find((r) => r.id === x.rezept_id)).filter(Boolean);
   main().innerHTML = `<p class="klein"><a href="#listen">← Meine Listen</a></p>
-    <h1>📋 ${esc(l.name)}</h1>
-    <div class="zeile knopfleiste"><button id="lPdf" ${eintraege.length ? '' : 'disabled'}>📄 Gesammeltes PDF</button>
+    <h1>${esc(l.name)}</h1>
+    <div class="zeile knopfleiste"><button id="lPdf" ${eintraege.length ? '' : 'disabled'}>${ico('datei')} Gesammeltes PDF</button>
       <button class="zweit" id="lUm">Umbenennen</button><button class="zweit" id="lLoe">Liste löschen</button></div><div id="dlZiel"></div>
     ${eintraege.length ? `<div class="karte"><ol class="liste-rezepte">${eintraege.map((r, i) => `<li data-r="${r.id}"><a href="#r/${r.id}">${esc(r.titel)}</a>
       <span class="klein">${esc(katPfad(r.kategorie_id))}</span>
       <span class="aktionen"><button class="zweit klein-btn" data-hoch ${i ? '' : 'disabled'} aria-label="nach oben">↑</button><button class="zweit klein-btn" data-runter ${i < eintraege.length - 1 ? '' : 'disabled'} aria-label="nach unten">↓</button>
-      <button class="zweit klein-btn" data-weg aria-label="aus der Liste entfernen">✕</button></span></li>`).join('')}</ol></div>`
-    : '<p class="leer">Die Liste ist leer. Öffne ein Rezept und tippe auf „➕ Zu Liste“.</p>'}`;
+      <button class="zweit klein-btn" data-weg aria-label="aus der Liste entfernen">${ico('x')}</button></span></li>`).join('')}</ol></div>`
+    : '<p class="leer">Die Liste ist leer. Öffne ein Rezept und tippe auf „Zu Liste“.</p>'}`;
   const neuLaden = async () => { S.listen = await ladeListen(); seiteListe(id); };
   const reihenfolge = async (ids) => {
     for (const [i, rid] of ids.entries()) await q(sb.from('listen_rezepte').update({ position: i + 1 }).eq('liste_id', id).eq('rezept_id', rid));
@@ -401,7 +416,7 @@ async function seiteListe(id) {
 }
 
 // ------------------------------------------------------------------ Rezept bearbeiten / neu
-const ZUT_KNOEPFE = '<span class="zut-knoepfe"><button type="button" class="zweit klein-btn" data-auf aria-label="nach oben">↑</button><button type="button" class="zweit klein-btn" data-ab aria-label="nach unten">↓</button><button type="button" class="zweit klein-btn" data-x aria-label="entfernen">✕</button></span>';
+const ZUT_KNOEPFE = `<span class="zut-knoepfe"><button type="button" class="zweit klein-btn" data-auf aria-label="nach oben">↑</button><button type="button" class="zweit klein-btn" data-ab aria-label="nach unten">↓</button><button type="button" class="zweit klein-btn" data-x aria-label="entfernen">${ico('x')}</button></span>`;
 const zutatZeile = (z = { menge: '', zutat: '' }) => z.abschnitt !== undefined && z.abschnitt !== null
   ? `<div class="zut-zeile abschnitt"><input data-abschnitt value="${esc(z.abschnitt)}" placeholder="Abschnitt, z. B. Füllung" aria-label="Abschnitt">
       ${ZUT_KNOEPFE}</div>`
@@ -534,7 +549,7 @@ async function seiteImport() {
     <h2>Exportieren</h2>
     <div class="karte">
       <p style="margin-top:0">Alle ${S.rezepte.length} Rezepte mit Kategorien und Tags.</p>
-      <div class="zeile"><button id="expJson" class="zweit">Als JSON (Sicherung)</button><button id="expPdf">📄 Ganzes Kochbuch als PDF</button></div>
+      <div class="zeile"><button id="expJson" class="zweit">Als JSON (Sicherung)</button><button id="expPdf">${ico('datei')} Ganzes Kochbuch als PDF</button></div>
       <div id="dlZiel"></div></div>`;
   $('#beispiel').onclick = (e) => { e.preventDefault(); downloadAnbieten($('#vorschau'), JSON.stringify(BEISPIEL, null, 2), 'kochbuch-beispiel.json', 'application/json'); };
   $('#datei').onchange = async (e) => {
@@ -579,7 +594,7 @@ async function seiteImport() {
             Object.keys(summe).forEach((k) => { summe[k] += e2[k] || 0; });
           }
           await ladeDaten();
-          v.innerHTML = `<p class="ok">✔ ${summe.rezepte} Rezept(e) importiert${summe.neue_kategorien ? `, ${summe.neue_kategorien} Kategorie(n) angelegt` : ''}${summe.ohne_kategorie ? `, ${summe.ohne_kategorie} ohne Kategorie` : ''}.</p>`;
+          v.innerHTML = `<p class="ok">${ico('check')} ${summe.rezepte} Rezept(e) importiert${summe.neue_kategorien ? `, ${summe.neue_kategorien} Kategorie(n) angelegt` : ''}${summe.ohne_kategorie ? `, ${summe.ohne_kategorie} ohne Kategorie` : ''}.</p>`;
           zeichneNav('import'); $('#datei').value = '';
         } catch (err) { fehler(err); $('#impLos').disabled = false; }
       };
@@ -624,7 +639,7 @@ async function seiteKategorien() {
         ${hauptKats().map((h) => `<option value="${h.id}">Subkategorie von „${esc(h.name)}“</option>`).join('')}</select></div>
       <div style="align-self:end"><button type="submit">Anlegen</button></div></form></div>
     ${hauptKats().map((h, i, alle) => `<div class="karte kat-karte" data-k="${h.id}">
-      <div class="zeile"><b class="wachsen">📂 ${esc(h.name)} <span class="klein">(${anzahl(h.id)} direkt)</span></b>
+      <div class="zeile"><b class="wachsen">${ico('ordner')} ${esc(h.name)} <span class="klein">(${anzahl(h.id)} direkt)</span></b>
         <button class="zweit klein-btn" data-auf ${i ? '' : 'disabled'}>↑</button><button class="zweit klein-btn" data-ab ${i < alle.length - 1 ? '' : 'disabled'}>↓</button>
         <button class="zweit klein-btn" data-um>Umbenennen</button><button class="zweit klein-btn" data-loe>Löschen</button></div>
       ${subKats(h.id).map((s, j, subs) => `<div class="zeile sub" data-k="${s.id}"><span class="wachsen">└ ${esc(s.name)} <span class="klein">(${anzahl(s.id)})</span></span>
