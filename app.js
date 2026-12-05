@@ -2,7 +2,7 @@
 'use strict';
 
 // Versionsnummer 0.X.Y – neue Funktion: X + 1 (Y auf 0); Fehlerkorrektur oder Anpassung: Y + 1
-const VERSION = '0.1.4';
+const VERSION = '0.2.0';
 
 const CFG = window.KOCHBUCH_CONFIG;
 const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
@@ -94,14 +94,19 @@ const nachTitel = (a, b) => a.titel.localeCompare(b.titel, 'de');
 
 const ladeListen = () => q(sb.from('listen').select('*, listen_rezepte(rezept_id, position)').eq('besitzer', S.me.id).order('erstellt'));
 async function ladeDaten() {
-  const [k, r, l, e] = await Promise.all([
+  const [k, r, l, e, n] = await Promise.all([
     q(sb.from('kategorien').select('*').order('sortierung')),
     q(sb.from('rezepte').select('*')),
     ladeListen(),
     q(sb.from('einstellungen').select('*').eq('id', 1).maybeSingle()),
+    sb.from('profile').select('id, name'),   // Namen für „Hinzugefügt von“ (Fehler egal)
   ]);
   S.kategorien = k; S.rezepte = r.sort(nachTitel); S.listen = l; if (e) S.einst = e;
+  S.namen = Object.fromEntries((n.data || []).map((x) => [x.id, x.name]));
 }
+// Name einer Person im Kochbuch (Profilname)
+const personName = (id) => (id && S.namen?.[id]) || '';
+const datumKurz = (ts) => (ts ? new Date(ts).toLocaleDateString('de-AT') : '');
 
 // Download nur einmal anbieten (die Datei wird nirgends gespeichert)
 let dlLink = null;
@@ -293,6 +298,8 @@ async function seiteRezept(id) {
     ${r.zubereitung.length ? `<ol class="schritte">${r.zubereitung.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : '<p class="leer">Keine Schritte eingetragen.</p>'}
     ${r.notizen ? `<h2>Notizen</h2><p style="white-space:pre-wrap">${esc(r.notizen)}</p>` : ''}
     ${r.quelle ? `<p class="klein">Quelle: ${/^https?:\/\//.test(r.quelle) ? `<a href="${esc(r.quelle)}" target="_blank" rel="noopener">${esc(r.quelle)}</a>` : esc(r.quelle)}</p>` : ''}
+    <p class="klein">Hinzugefügt${personName(r.erstellt_von) ? ` von <b>${esc(personName(r.erstellt_von))}</b>` : ''} am ${esc(datumKurz(r.erstellt))}${r.geaendert_von && (r.geaendert_von !== r.erstellt_von || datumKurz(r.geaendert) !== datumKurz(r.erstellt))
+      ? ` · zuletzt geändert${personName(r.geaendert_von) ? ` von <b>${esc(personName(r.geaendert_von))}</b>` : ''} am ${esc(datumKurz(r.geaendert))}` : ''}</p>
     <details class="karte verlauf" id="verlauf"><summary><b>Änderungsverlauf</b></summary><p class="laden">Lädt …</p></details></div>`;
   $$('[data-tag]').forEach((a) => a.onclick = () => { S.tags = new Set([a.dataset.tag]); S.suche = ''; });
   $('#pdf').onclick = async () => {
@@ -700,13 +707,16 @@ async function seiteBenutzer() {
   main().innerHTML = `<h1>Benutzer:innen &amp; Rollen</h1>
     <p class="hinweis"><b>Leser:in</b> sieht alle Rezepte, sucht, legt Listen an und lädt PDFs herunter (Standardrolle).
       <b>Redakteur:in</b> erstellt, bearbeitet und löscht Rezepte. <b>Admin</b> verwaltet Kategorien und Rollen und darf alles.
-      Häkchen speichert sofort. Wer sich mit einem bestehenden TeoNet-Konto meldet, erscheint als <span class="chip vielleicht">Anfrage</span>.</p>
+      Häkchen speichert sofort. Wer freigeschaltet werden muss (Einstellung unten), erscheint als <span class="chip vielleicht">Anfrage</span>.</p>
+    <div id="regEinst"></div>
     <div class="tabelle-scroll"><table><thead><tr><th>Name</th>${ROLLEN.map(([, l]) => `<th>${l}</th>`).join('')}<th></th></tr></thead><tbody>
       ${m.map((p) => `<tr data-id="${p.id}"><td>${esc(p.name)}${p.status === 'beantragt' ? ' <span class="chip vielleicht">Anfrage</span>' : ''}${p.aktiv === false ? ' <span class="chip">inaktiv</span>' : ''}
         <div class="klein">TeoNet: ${esc(p.konto || '')}</div></td>
         ${ROLLEN.map(([r]) => `<td><input type="checkbox" data-r="${r}" ${p.rollen.includes(r) ? 'checked' : ''} aria-label="${ROLLENNAME[r]}"></td>`).join('')}
         <td>${p.status === 'beantragt' ? '<button class="zweit klein-btn" data-ab>Ablehnen</button>' : ''}</td></tr>`).join('')}
     </tbody></table></div>`;
+  // Einstellung „Registrierungen genehmigen“ aus teonet.js (kommt mit dem gemeinsamen Code)
+  if (TeoNet.registrierungKarte) TeoNet.registrierungKarte($('#regEinst')).catch(console.error);
   $$('tr[data-id]').forEach((tr) => {
     const id = tr.dataset.id;
     $$('[data-r]', tr).forEach((cb) => cb.onchange = async () => {

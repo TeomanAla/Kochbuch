@@ -1,5 +1,5 @@
 // Service Worker: App-Dateien zwischenspeichern, Daten immer live von Supabase holen.
-const CACHE = 'kochbuch-v014';
+const CACHE = 'kochbuch-v020';
 const DATEIEN = ['./', 'index.html', 'styles.css', 'config.js', 'app.js', 'teonet.js', 'rezept-pdf.js', 'docx-import.js', 'vendor/pdf-lib.min.js',
 'manifest.webmanifest', 'icons/favicon.ico', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'anleitung.html', 'changelog.html'];
 
