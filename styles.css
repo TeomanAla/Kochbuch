@@ -49,7 +49,8 @@ nav .gruppe-inhalt { display: grid; gap: 2px; }
 nav button.gruppe { justify-content: space-between; min-height: 32px; margin-top: 1.25rem; padding: .25rem .75rem;
   font-size: .8125rem; font-weight: 500; color: var(--leise); }
 nav button.gruppe:first-child { margin-top: 0; }
-nav button.gruppe:hover { background: none; color: var(--grau); }
+nav button.gruppe { background: var(--flaeche); color: var(--grau); margin-bottom: 2px; }
+nav button.gruppe:hover { background: var(--flaeche); color: var(--text); }
 nav button.gruppe .pfeil { display: inline-flex; transition: transform .15s var(--ease); }
 /* Pfeil als Zeichen (▾) → als Strich-Symbol zeichnen */
 nav button.gruppe .pfeil:not(:has(svg)) { width: 16px; height: 16px; font-size: 0; background: currentColor;
